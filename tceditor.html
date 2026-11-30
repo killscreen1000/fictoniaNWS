@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fictonia Tropical Cyclone Tracker</title>
+
+    <link rel="stylesheet"
+    href="https://unpkg.com/leaflet/dist/leaflet.css">
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            background: #101525;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        #map {
+            height: 85vh;
+            width: 100%;
+        }
+
+        .controls {
+            padding: 12px;
+            background: #182235;
+        }
+
+        select {
+            padding: 7px;
+            margin: 5px;
+        }
+
+        .storm-symbol {
+            width: 15px;
+            height: 15px;
+            
+            border-radius: 50%;
+            
+        }
+
+        .subtropical {
+            border-radius: 2px;
+        }
+
+        .extratropical {
+            width: 0;
+    height: 0;
+
+    border-left: 9px solid transparent;
+    border-right: 9px solid transparent;
+    border-bottom: 17px solid #65b7e8;
+
+    border-radius: 0;
+    background: transparent !important;
+    box-shadow: none;
+    clip-path: none;
+        }
+        
+        .storm-triangle {
+    width: 0;
+    height: 0;
+
+    border-left: 9px solid transparent;
+    border-right: 9px solid transparent;
+    border-bottom: 17px solid #65b7e8;
+}
+    </style>
+</head>
+
+<body>
+
+    <div class="controls">
+        <b>Fictonia Tropical Cyclone Editor</b>
+        <br><br>
+
+        Storm type:
+        <select id="stormType">
+            <option value="Tropical">Tropical</option>
+            <option value="Subtropical">Subtropical</option>
+            <option value="Extratropical">Extratropical</option>
+        </select>
+
+        Intensity:
+        <select id="intensity">
+            <option value="TD">Tropical Depression</option>
+            <option value="TS">Tropical Storm</option>
+            <option value="C1">Category 1</option>
+            <option value="C2">Category 2</option>
+            <option value="C3">Category 3</option>
+            <option value="C4">Category 4</option>
+            <option value="C5">Category 5</option>
+            <option value="UN">Unknown</option>
+        </select>
+
+        <button onclick="undoPoint()">Undo Point</button>
+        <button onclick="clearTrack()">Clear Track</button>
+    </div>
+
+    <div id="map"></div>
+<script>
+// Initialize map
+const map = L.map('map').setView([25, -60], 5);
+
+L.imageOverlay(
+  'https://killscreen1000.github.io/fictoniaNWS/website/blankmap5-1.png',
+  [[4.7, -96.942], [42.6, -24.25]],
+  
+).addTo(map);
+
+
+// Track point storage
+let trackPoints = [];
+
+// Intensity colors
+const intensityColors = {
+    TD: "#6ec1ea",
+    TS: "#4dffff",
+    C1: "#ffffd9",
+    C2: "#ffd98c",
+    C3: "#ff9e59",
+    C4: "#ff738a",
+    C5: "#a188fc",
+    UN: "#c0c0c0"
+};
+
+// Track line
+let trackLine = L.polyline([], {
+    color: "white",
+    weight: 2,
+    opacity: 1
+}).addTo(map);
+
+
+// Create a marker for each point
+
+function createMarker(point) {
+
+    let shape = point.type.toLowerCase();
+
+    let markerHTML = "";
+
+    if (shape === "extratropical") {
+
+        markerHTML = `
+            <div class="storm-triangle"
+                 style="border-bottom-color:${intensityColors[point.intensity]}">
+            </div>
+        `;
+
+    } else {
+
+        markerHTML = `
+            <div class="storm-symbol ${shape}"
+                 style="background:${intensityColors[point.intensity]}">
+            </div>
+        `;
+    }
+
+    let markerIcon = L.divIcon({
+        className: "",
+        html: markerHTML,
+        iconSize: [19, 19],
+        iconAnchor: [9, 9]
+    });
+
+    let marker = L.marker(
+        [point.lat, point.lng],
+        { icon: markerIcon }
+    ).addTo(map);
+
+    marker.bindPopup(`
+        <b>${point.type}</b><br>
+        Intensity: ${point.intensity}<br>
+        Latitude: ${point.lat.toFixed(3)}<br>
+        Longitude: ${point.lng.toFixed(3)}
+    `);
+
+    return marker;
+}
+
+
+
+// Update the track line
+function updateTrack() {
+
+    let coordinates = trackPoints.map(point => [
+        point.lat,
+        point.lng
+    ]);
+
+    trackLine.setLatLngs(coordinates);
+}
+
+
+// Add a new point when clicking the map
+map.on('click', function(e) {
+
+    let point = {
+        lat: e.latlng.lat,
+        lng: e.latlng.lng,
+
+        type: document.getElementById("stormType").value,
+
+        intensity: document.getElementById("intensity").value
+    };
+
+    point.marker = createMarker(point);
+
+    trackPoints.push(point);
+
+    updateTrack();
+
+});
+
+
+function undoPoint() {
+
+    if (trackPoints.length === 0) return;
+
+    let lastPoint = trackPoints.pop();
+
+    map.removeLayer(lastPoint.marker);
+
+    updateTrack();
+}
+
+
+function clearTrack() {
+
+    trackPoints.forEach(point => {
+        map.removeLayer(point.marker);
+    });
+
+    trackPoints = [];
+
+    updateTrack();
+}
+
+
+document.addEventListener("keydown", function(e) {
+
+    // Ignore shortcuts when typing in an input or selecting options
+    if (
+        e.target.tagName === "INPUT" ||
+        e.target.tagName === "TEXTAREA" ||
+        e.target.tagName === "SELECT"
+    ) return;
+
+    const key = e.key.toLowerCase();
+
+    const intensitySelect = document.getElementById("intensity");
+    const typeSelect = document.getElementById("stormType");
+
+    // INTENSITY SHORTCUTS
+    const intensityKeys = {
+        "d": "TD",
+        "s": "TS",
+        "1": "C1",
+        "2": "C2",
+        "3": "C3",
+        "4": "C4",
+        "5": "C5",
+        "u": "UN"
+    };
+
+    if (intensityKeys[key]) {
+        intensitySelect.value = intensityKeys[key];
+    }
+
+    // STORM TYPE SHORTCUTS
+    const typeKeys = {
+        "t": "Tropical",
+        "b": "Subtropical",
+        "x": "Extratropical",
+    };
+
+    if (typeKeys[key]) {
+        typeSelect.value = typeKeys[key];
+    }
+
+});
+
+
+</script>
+</body>
+</html>
