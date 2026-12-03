@@ -10,6 +10,15 @@
 </head>
 
 <style>
+body {
+  margin: 0;
+  padding: 0;
+}
+
+h1, h2, p, nav {
+  margin: 10px;
+}
+
 div.gallery {
   display: flex;
   flex-wrap: wrap;
@@ -46,9 +55,46 @@ div.gallery-item div.desc {
   font-family: "Inter";
 color: white;
 }
+
+ul {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #333333;
+  position: fixed;
+  top: 0;
+  width: 100%;
+}
+
+ul li {
+  float: left;
+}
+
+ul li a {
+  display: block;
+  color: white;
+  text-align: center;
+  padding: 14px 16px;
+  text-decoration: none;
+}
+
+ul li a:hover {
+  background-color: #111111;
+}
 </style>
 
 <body>
+
+<ul>
+  <li><a href="index.html">Home</a></li>
+  <li><a href="weather.html">Weather</a></li>
+  <li><a href="news.html">News</a></li>
+  <li><a href="map.html">Map</a></li>
+  <li><a href="about.html">About</a></li>
+  <li><a href="contact.html">Contact</a></li>
+</ul>
+
 
 <header>
     <h1>Fictonia</h1>
