@@ -494,7 +494,7 @@ Radar indicated.
 <div id="warningBar">
 
   <!-- Left Image -->
-  <img id="warningImage" src="https://killscreen1000.github.io/fictoniaNWS/website/fictoniaicon2026.png">
+  <img id="warningImage" src="https://fictonia.net/website/fictoniaicon2026.png">
 
   <!-- Left Text -->
   <div class="leftText">
@@ -3523,7 +3523,7 @@ map.getPane('waterPane').style.zIndex = 150;
 map.getPane('waterPane').style.pointerEvents = 'none';
 
 var waterLayer = L.imageOverlay(
-  'https://killscreen1000.github.io/fictoniaNWS/website/fictoniaradarbackmap.png', // your blue-water image
+  'https://fictonia.net/website/fictoniaradarbackmap.png', // your blue-water image
   [[27.7, -99.942], [43.3, -73]], // match your radar bounds
   { pane: 'waterPane', opacity: 1 }
 ).addTo(map);
@@ -3693,21 +3693,21 @@ loadNWSWarnings();
 </script>
 
 <script>
-var cwaLayer = L.imageOverlay('https://killscreen1000.github.io/fictoniaNWS/website/counties-blank-backgroundCWA3.png',  // path to your image
+var cwaLayer = L.imageOverlay('https://fictonia.net/website/counties-blank-backgroundCWA3.png',  // path to your image
     [[27.7, -99.942], [43.3, -73]], // southwest and northeast bounds of the overlay
     { opacity: 1 }
 );
 </script>
 
 <script>
-var CountyNames = L.imageOverlay('https://killscreen1000.github.io/fictoniaNWS/website/countynames.png',  // path to your image
+var CountyNames = L.imageOverlay('https://fictonia.net/website/countynames.png',  // path to your image
     [[27.7, -100.45], [43.3, -72.15]], // southwest and northeast bounds of the overlay
     { opacity: 1 }
 );
 </script>
 
 <script>
-var ForecastZones = L.imageOverlay('https://killscreen1000.github.io/fictoniaNWS/website/forecastzones.png',  // path to your image
+var ForecastZones = L.imageOverlay('https://fictonia.net/website/forecastzones.png',  // path to your image
     [[27.7, -99.942], [43.3, -73]], // southwest and northeast bounds of the overlay
     { opacity: 0.5 }
 );
@@ -3730,7 +3730,7 @@ L.control.layers(null, overlays, {
 
 <script>
 var fictoniaOverlay = L.imageOverlay(
-    'https://killscreen1000.github.io/fictoniaNWS/website/fictoniaradarmap.png',  // path to your image
+    'https://fictonia.net/website/fictoniaradarmap.png',  // path to your image
     [[27.7, -99.942], [43.3, -73]], // southwest and northeast bounds of the overlay
     { opacity: 1 }
 ).addTo(map);
