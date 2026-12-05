@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html>
+<head>
+<div class="header">Fictonia Live Radar</div>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-draw/dist/leaflet.draw.css"/>
+  
+    
+
+
+    <style>
+        body { margin: 0; background-color: #000000;}
+        #map {
+  background-color: #696969;
+  height: 611px;
+  width: 565px;
+  left: 250px;
+}
+        
+        .city-label {
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    text-shadow: 0 0 3px black;
+    pointer-events: none;
+}
+
+
+#warningMenu {
+  position: absolute;
+  top: 100px;
+  left: 400px;
+  background: black;
+  color: yellow;
+  padding: 15px;
+  z-index: 2000;
+  border: 2px solid yellow;
+  font-family: monospace;
+}
+
+.header {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    background: rgba(0,0,0,0.7);
+    color: white;
+    padding: 8px 16px;
+    font-family: Arial;
+    border-radius: 8px;
+}
+
+#captureArea {
+position: absolute;
+top: 8px;
+left: 8px;
+bottom: 8px;
+width: 815px;
+height: 611px;
+background-color: black;
+}
+
+.image-container img.fifth {
+    position: fixed;
+    bottom: 10;
+    right: 10;
+    background-color: black;
+    box-shadow: 0 4px 12px rgba(0,0,0,1);
+    border: none;
+    border-radius: 8px;
+    opacity: 100%;
+    z-index: 10;
+    }
+    
+    #warningBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 764px;
+  width: 250px;
+  background: black;
+  align-items: left;
+  padding: 5px 5px;
+  z-index: 2000;
+  font-family: "Verdana";
+}
+
+/* Image */
+#warningImage {
+  width: 100px;
+  height: 100px;
+  display: flex;
+  z-index: 2000;
+  margin-left: auto;
+  margin-right: auto;
+  padding-bottom: 15px;
+}
+
+/* Left text block */
+.leftText {
+  display: flex;
+  flex-direction: column;
+  z-index: 2000;
+}
+
+/* Right text block */
+.rightText {
+  margin-left: auto; /* pushes it to the right */
+text-align: right;
+margin-right: 5px;
+z-index: 2000;
+padding: 15px;
+}
+
+/* Text styles */
+.mcdNumberText {
+  color: white;
+  text-align: center;
+  font-size: 30px;
+  z-index: 2000;
+  font-weight: bold;
+
+}
+
+.validTime {
+  color: gray;
+  font-size: 21px;
+  text-align: center;
+  z-index: 2000;
+  padding: 15px;
+  font-weight: bold;
+}
+
+.concernpre-text {
+  color: white;
+  font-size: 17px;
+  text-align: center;
+  z-index: 2000;
+}
+
+.concernthreattext {
+  color: white;
+  font-size: 17px;
+  text-align: center;
+  z-index: 2000;
+}
+
+.concernchancetext {
+  color: white;
+  font-size: 17px;
+  text-align: center;
+  z-index: 2000;
+}
+
+.concernprobstext {
+  color: white;
+  font-size: 17px;
+  text-align: center;
+  z-index: 2000;
+}
+
+
+.leaflet-top {
+  top: 60px; /* adjust based on your header height */
+  left: 5px;
+}
+
+    </style>
+</head>
+<body>
+
+<div style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 1000; text-align: center;">
+    <span id="radarTime" style="color:white; font-weight:bold; margin-bottom:5px; display:block;">Time: --</span>
+    <input type="range" id="radarSlider" min="0" max="10" value="10" step="1" style="width: 300px;">
+    <button id="playPauseBtn">▶️ Play</button>
+    <button onclick="captureWarning()">Save Image</button>
+</div>
+
+<div id="captureArea">
+  <div id="warningBar"></div>
+  <div id="map"></div>
+  <div id="leftText"><div>
+  <div id="rightText"><div>
+  <div id="mcdNumberText"><div>
+  <div id="validTime"><div>
+  <div id="concernpre-text"><div>
+  <div id="concernthreattext"><div>
+  <div id="concernchancetext"><div>
+  <div id="concernprobstext"><div>
+  <div id="warningImage"><div>
+</div>
+<div id="warningMenu" style="display:none;">
+  <h3>Issue Warning</h3>
+
+  <label>Type:</label>
+  <select id="mcdType" onchange="updateFields()">
+  <option value=""></option>
+    <option value="MCD-SVR">Severe Thunderstorm Potential</option>
+    <option value="MCD-TOR">Tornado Potential</option>
+    <option value="MCD-SVA">Severe Thunderstorm Watch</option>
+    <option value="MCD-TOA">Tornado Watch</option>
+    <option value="MCD-SQW">Snow Squall</option>
+  </select>
+
+  <br><br>
+
+  <label>Mesoscale Discussion Number:</label>
+  <input type="text" id="mcdNumber" placeholder="e.g. 34">
+  
+  <br><br>
+  
+  <br><br>
+
+  <div id="mcdProbs" style="display:block;">
+    <label>Probability of Watch Issuance:</label>
+    <select id="probs">
+    <option value="<5%">5%</option>
+    <option value="20%">20%</option>
+      <option value="40%">40%</option>
+      <option value="60%">60%</option>
+      <option value="80%">80%</option>
+      <option value="95%">95%</option>
+      <option value="100%">100%</option>
+    </select>
+</div>
+    <br><br>
+    
+    
+     <!-- TOA/SVA ONLY OPTIONS -->
+  <div id="hailFields" style="display:none;">
+    <label>Hail (MPPI):</label>
+    <select id="MPPIhail">
+    <option value="≤1.25 in.">≤1.25 in.</option>
+    <option value="1.00-1.50 in.">1.00-1.50 in.</option>
+      <option value="1.50-2.50 in.">1.50-2.50 in.</option>
+      <option value="2.00-3.50 in.">2.00-3.50 in.</option>
+      <option value="2.50-4.50 in.">2.50-4.50 in.</option>
+      <option value="≥4.00 in.">≥4.00 in.</option>
+    </select>
+<br><br>
+</div>
+
+<div id="windFields" style="display:none;">
+    <label>Wind (MPPI):</label>
+    <select id="MPPIwind">
+    <option value="≤60 mph">≤60 mph</option>
+    <option value="55-70 mph">55-70 mph</option>
+      <option value="65-80 mph">65-80 mph</option>
+      <option value="75-90 mph">75-90 mph</option>
+      <option value="85-100 mph">85-100 mph</option>
+      <option value="95-115 mph">95-115 mph</option>
+      <option value="≥110 mph">≥110 mph</option>
+    </select>
+<br><br>
+</div>
+
+<div id="torFields" style="display:none;">
+    <label>Tornado (MPPI):</label>
+    <select id="MPPItor">
+    <option value="≤90 mph">≤90 mph</option>
+    <option value="85-110 mph">85-110 mph</option>
+      <option value="100-125 mph">100-125 mph</option>
+      <option value="120-145 mph">120-145 mph</option>
+      <option value="140-170 mph">140-170 mph</option>
+      <option value="155-190 mph">155-190 mph</option>
+      <option value="≥175 mph">≥175 mph</option>
+    </select>
+<br><br>
+    
+  </div>
+  
+  <label>Expires:</label>
+  <input type="datetime-local" id="expireTime">
+
+  <br><br>
+
+<div id="signatureFields" style="display:block;">
+  
+    <label>Signature:</label>
+    <select id="signature">
+    <option value="Adhafera">Adhafera</option>
+    <option value="Arkblox">Arkblox</option>
+    <option value="Butter">Butter</option>
+    <option value="Danny">Danny</option>
+      <option value="DiamondLife">DiamondLife</option>
+      <option value="Goober">Goober</option>
+      <option value="Meteorological Maniac">Meteorological Maniac</option>
+      <option value="Peekaboo/SCT">Peekaboo/SCT</option>
+      <option value="SPCBristolEAS">SPCBristolEAS</option>
+      <option value="StormTrackerRed">StormTrackerRed</option>
+    </select>
+
+    <br><br>
+  </div>
+
+
+  <button onclick="applyWarning()">Issue MCD</button>
+</div>
+
+<div id="warningBar">
+
+  <!-- Left Image -->
+  <img id="warningImage" src="https://fictonia.net/website/fictoniaicon2026.png">
+
+  <!-- Left Text -->
+  <div class="leftText">
+    <div class="mcdNumberText" id="MCDNumberText">
+      Mesoscale Discussion #28
+    </div>
+    <div class="validTime" id="MCDValidTime">
+      Valid Until: 4/23/2026 9:00 PM EDT
+    </div>
+  </div>
+
+  <!-- Right Text -->
+  <div class="rightText">
+    <div class="concernpre-text" id="MCDConcernPreText">
+      Concerning:
+    </div>
+    <div class="concernthreattext" id="MCDConcernThreatText">
+      Tornadic Potential
+    </div>
+    <div class="concernchancetext" id="MCDConcernChanceText">
+      Watch Likely
+    </div>
+    <div class="concernprobstext" id="MCDConcernProbsText">
+      Watch Probability: 80%
+    </div>
+  </div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-draw/dist/leaflet.draw.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js">
+</script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCuyJ6_BnPbna5I2xRzbVCMBJrGSyO-RUQ",
+  authDomain: "fictonia-warnings.firebaseapp.com",
+  databaseURL: "https://fictonia-warnings-default-rtdb.firebaseio.com",
+  projectId: "fictonia-warnings",
+  storageBucket: "fictonia-warnings.firebasestorage.app",
+  messagingSenderId: "342326059885",
+  appId: "1:342326059885:web:03d172b67d545da7f23064"
+};
+</script>
+
+<script>
+firebase.initializeApp(firebaseConfig);
+var db = firebase.database();
+</script>
+
+<script>
+window.addEventListener("load", () => {
+    const now = new Date();
+
+    // Format as YYYY-MM-DDTHH:MM
+    const formatted =
+        now.getFullYear() + "-" +
+        String(now.getMonth() + 1).padStart(2, "0") + "-" +
+        String(now.getDate()).padStart(2, "0") + "T" +
+        String(now.getHours()).padStart(2, "0") + ":" +
+        String(now.getMinutes()).padStart(2, "0");
+
+    document.getElementById("expireTime").value = formatted;
+});
+</script>
+
+<script>
+
+function getFormattedDateTime() {
+  const now = new Date();
+
+  const day = now.getDate();
+  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const month = monthNames[now.getMonth()];
+  const year = now.getFullYear();
+
+  let hours = now.getHours();
+  const minutes = now.getMinutes().toString().padStart(2, "0");
+
+  const ampm = hours >= 12 ? "PM" : "AM";
+  hours = hours % 12;
+  if (hours === 0) hours = 12;
+
+  return `${day} ${month} ${year} ${hours}:${minutes} ${ampm}`;
+}
+</script>
+
+<script>
+function updateFields() {
+  var type = document.getElementById("mcdType").value;
+
+  var mcdDiv = document.getElementById("mcdProbs");
+  var hailDiv = document.getElementById("hailFields");
+  var windDiv = document.getElementById("windFields");
+  var torDiv = document.getElementById("torFields");  
+
+  if (type === "MCD-SVR") {
+    mcdDiv.style.display = "block";
+    hailDiv.style.display = "block";
+    windDiv.style.display = "block";
+    torDiv.style.display = "block";
+  } else if (type === "MCD-TOR") {
+    mcdDiv.style.display = "block";
+    hailDiv.style.display = "block";
+    windDiv.style.display = "block";
+    torDiv.style.display = "block";
+  } else {
+    mcdDiv.style.display = "none";
+    hailDiv.style.display = "none";
+    windDiv.style.display = "none";
+    torDiv.style.display = "none";
+  }
+}
+</script>
+
+<script>
+var currentLayer = null;
+
+    // Create map centered over Eastern US
+    var map = L.map('map', {
+  preferCanvas: true
+  }).setView([36, -83], 6);
+
+    
+var drawnItems = new L.FeatureGroup();
+map.addLayer(drawnItems);
+
+var drawControl = new L.Control.Draw({
+  draw: {
+    polygon: true,
+    rectangle: false,
+    circle: false,
+    marker: false,
+    polyline: false
+  },
+  edit: {
+    featureGroup: drawnItems
+  }
+});
+
+map.addControl(drawControl);
+
+map.on(L.Draw.Event.CREATED, function (event) {
+  currentLayer = event.layer;
+
+  // Draft style (white outline)
+  currentLayer.setStyle({
+    color: "white",
+    weight: 3,
+    opacity: 1,
+    fillOpacity: 0.25,
+    dashArray: "6,4"
+  });
+
+  // ADD IT RIGHT AWAY
+  drawnItems.addLayer(currentLayer);
+
+  // Show the menu
+  document.getElementById("warningMenu").style.display = "block";
+});
+
+ function applyWarning() {
+  var type = document.getElementById("mcdType").value;
+  var mcdnum = document.getElementById("mcdNumber").value;
+  var signature = document.getElementById("signature").value;
+  
+  var extraText = "";
+  
+  var rightMainText = "";
+  
+  const expireInput = document.getElementById("expireTime").value;
+
+function formatDateTime(dateString) {
+    const date = new Date(dateString);
+    const now = new Date();
+
+    const isToday =
+        date.getFullYear() === now.getFullYear() &&
+        date.getMonth() === now.getMonth() &&
+        date.getDate() === now.getDate();
+
+    let hours = date.getHours();
+    let minutes = String(date.getMinutes()).padStart(2, "0");
+
+    const ampm = hours >= 12 ? "PM" : "AM";
+
+    hours = hours % 12;
+    if (hours === 0) hours = 12;
+
+    const timeString = `${hours}:${minutes} ${ampm}`;
+
+    if (isToday) {
+        return timeString;
+    }
+
+    const months = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    ];
+
+    return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()} ${timeString}`;
+}
+
+const unixTime = new Date(expireInput).getTime();
+
+const expire = formatDateTime(expireInput);
+
+var rightMainText = "";
+if (type === "MCD-SVR") {
+  var mcdprobs = document.getElementById("probs").value;
+  }
+  function getProbs(mcdprobs) {
+    switch(mcdprobs) {
+      case "<5%": return "Watch Unlikely";
+      case "20%": return "Watch Unlikely";
+      case "40%": return "Watch Possible";
+      case "60%": return "Watch Possible";
+      case "80%": return "Watch Likely";
+      case "95%": return "Watch Likely";
+      case "100%": return "Watch Needed";
+    }
+  }
+  
+  if (type === "MCD-TOR") {
+  var mcdprobs = document.getElementById("probs").value;
+  }
+  function getProbs(mcdprobs) {
+    switch(mcdprobs) {
+      case "<5%": return "Watch Unlikely";
+      case "20%": return "Watch Unlikely";
+      case "40%": return "Watch Possible";
+      case "60%": return "Watch Possible";
+      case "80%": return "Watch Likely";
+      case "95%": return "Watch Likely";
+      case "100%": return "Watch Needed";
+    }
+  }
+  
+ var watchchance = getProbs(mcdprobs);
+
+  function getColor(type) {
+    switch(type) {
+      case "MCD-SVR": return "#0000FF";
+      case "MCD-TOR": return "#FF0000";
+    }
+  }
+
+  var color = getColor(type);
+
+  currentLayer.setStyle({
+    color: color,
+    weight: 3,
+    opacity: 1,
+    fillOpacity: 0,
+    dashArray: null,
+  });
+
+  currentLayer.bindPopup(
+  type.toUpperCase() + " WARNING" +
+  extraText +
+  "<br>Expires: " + (expire || "N/A")
+);
+
+  drawnItems.addLayer(currentLayer);
+ 
+  
+  document.getElementById("MCDNumberText").innerText = `Mesoscale Discussion #${mcdnum}`;
+  document.getElementById("MCDConcernThreatText").innerText = `Severe Potential`;
+    document.getElementById("MCDConcernChanceText").innerText = watchchance;
+    document.getElementById("MCDConcernProbsText").innerText = `Watch Probability: ${mcdprobs}`;
+    document.getElementById("MCDValidTime").innerText = `Valid Until: ${expire}`;
+    
+
+  // Hide menu
+  document.getElementById("warningMenu").style.display = "none";
+  
+var newRef = db.ref("mcd").push();
+
+var warningData = {
+  id: newRef.key, // 👈 store the ID
+  type: type,
+  coords: currentLayer.getLatLngs()[0].map(p => [p.lat, p.lng]),
+  color: color,
+  expires: expire,
+  expiresAt: unixTime,
+  // NEW 👇
+  issuedAt: getFormattedDateTime(),
+  office: "Fictonia Storm Prediction Center",
+  signature: signature,
+  
+  // SVR-specific
+  probs: type === "MCD-SVR" ? mcdprobs : null,
+  mcdnumber: type === "MCD-SVR" ? mcdnum : null,
+  
+  // TOR-specific
+  torprobs: type === "MCD-TOR" ? mcdprobs : null,
+  tormcdnumber: type === "MCD-TOR" ? mcdnum : null,
+
+  timestamp: Date.now()
+};
+
+newRef.set(warningData);
+
+// also store it on the layer
+currentLayer.warningId = newRef.key;
+}
+
+map.on(L.Draw.Event.EDITED, function (event) {
+  var layers = event.layers;
+
+  layers.eachLayer(function (layer) {
+    updateWarning(layer);
+  });
+});
+
+function updateWarning(layer) {
+  if (!layer.warningId) return;
+
+  var updatedCoords = layer.getLatLngs()[0].map(p => [p.lat, p.lng]);
+
+  db.ref("mcd/" + layer.warningId).update({
+    coords: updatedCoords
+  });
+}
+
+var frames = [
+"https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0r-900913-m50m/{z}/{x}/{y}.png", 
+"https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0r-900913-m45m/{z}/{x}/{y}.png",
+"https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0r-900913-m40m/{z}/{x}/{y}.png",
+"https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0r-900913-m35m/{z}/{x}/{y}.png",
+"https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0r-900913-m30m/{z}/{x}/{y}.png",
+"https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0r-900913-m25m/{z}/{x}/{y}.png",
+"https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0r-900913-m20m/{z}/{x}/{y}.png",
+"https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0r-900913-m15m/{z}/{x}/{y}.png",
+"https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0r-900913-m10m/{z}/{x}/{y}.png",
+"https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0r-900913-m05m/{z}/{x}/{y}.png",
+"https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0r-900913/{z}/{x}/{y}.png",
+];
+
+var radarFrames = [
+"https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0r-900913-m50m/{z}/{x}/{y}.png", 
+"https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0r-900913-m45m/{z}/{x}/{y}.png",
+"https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0r-900913-m40m/{z}/{x}/{y}.png",
+"https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0r-900913-m35m/{z}/{x}/{y}.png",
+"https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0r-900913-m30m/{z}/{x}/{y}.png",
+"https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0r-900913-m25m/{z}/{x}/{y}.png",
+"https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0r-900913-m20m/{z}/{x}/{y}.png",
+"https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0r-900913-m15m/{z}/{x}/{y}.png",
+"https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0r-900913-m10m/{z}/{x}/{y}.png",
+"https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0r-900913-m05m/{z}/{x}/{y}.png",
+"https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0r-900913/{z}/{x}/{y}.png",
+];
+
+
+var currentFrame = 0;
+var radarLayers = L.tileLayer(radarFrames[currentFrame], { opacity: 0, zindex: 3, crossOrigin: true, }).addTo(map);
+
+
+var slider = document.getElementById('radarSlider');
+var radarTime = document.getElementById('radarTime');
+var playPauseBtn = document.getElementById('playPauseBtn');
+
+radarTime.textContent = "Time: " + radarFrames[currentFrame].time;
+
+slider.addEventListener('input', function() {
+    currentFrame = parseInt(slider.value);
+    radarLayer.setUrl(radarFrames[currentFrame]);
+    radarTime.textContent = "Time: " + radarFrames[currentFrame].time;
+});
+
+
+
+var autoPlay = false;
+var interval = setInterval(function() {
+    if (autoPlay) {
+        currentFrame = (currentFrame + 1) % radarFrames.length;
+        slider.value = currentFrame;
+        radarLayer.setUrl(radarFrames[currentFrame]);
+        radarTime.textContent = "Time: " + radarFrames[currentFrame].time;
+    }
+}, 1000);
+
+playPauseBtn.addEventListener('click', function() {
+    autoPlay = !autoPlay;
+    playPauseBtn.textContent = autoPlay ? "⏸️ Pause" : "▶️ Play";
+});
+
+
+
+// Create all layers ahead of time
+for (var i = 0; i < frames.length; i++) {
+    var layer = L.tileLayer(frames[i], {
+        opacity: 0,
+        zIndex: 5,
+    }).addTo(map);
+
+    radarLayers.push(layer);
+}
+
+
+    var baseMaps = {
+    "Dark Map": baseMap
+};
+
+</script>
+
+<script>
+function captureWarning() {
+  var bounds = currentLayer.getBounds();
+
+ map.fitBounds(bounds);
+
+  map.once("moveend", function () {
+
+    // 👇 Step back one zoom level
+    map.setZoom(map.getZoom() - 1);
+
+    map.once("zoomend", function () {
+      setTimeout(function () {
+
+        var controls = document.querySelectorAll(".leaflet-control");
+        controls.forEach(ctrl => ctrl.style.display = "none");
+
+        html2canvas(document.getElementById("captureArea"), {
+          useCORS: true
+        }).then(canvas => {
+
+          var link = document.createElement("a");
+          link.download = "warning.png";
+          link.href = canvas.toDataURL();
+          link.click();
+
+          controls.forEach(ctrl => ctrl.style.display = "");
+
+        });
+
+      }, 700);
+    });
+
+  });
+}
+</script>
+
+<script>
+
+map.createPane('waterPane');
+map.getPane('waterPane').style.zIndex = 150;
+map.getPane('waterPane').style.pointerEvents = 'none';
+
+var waterLayer = L.imageOverlay(
+  'https://fictonia.net/website/fictoniaradarbackmap.png', // your blue-water image
+  [[27.7, -99.942], [43.3, -73]], // match your radar bounds
+  { pane: 'waterPane', opacity: 1 }
+).addTo(map);
+
+  </script>
+  
+  
+  <script>
+  // Create base map (dark style)
+
+
+
+// Radar layer (already defined)
+id="fixcors"
+var radarLayer = L.tileLayer("https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0r-900913/{z}/{x}/{y}.png", {
+attribution: '...',
+  crossOrigin: true
+})
+
+// Show both layers by default
+radarLayer.addTo(map);
+warningLayer.addTo(map);
+
+</script>
+
+
+
+
+<script>
+var citiesLayer = L.layerGroup();
+
+// Cities
+var fictoniaCities = [
+{ name: "Celestria", coords: [33.3, -82.85], minZoom: 4 },
+{ name: "New Bern", coords: [31.1, -85.5], minZoom: 4 },
+{ name: "Aura City", coords: [36, -87.65], minZoom: 5 },
+{ name: "Fort Ashland", coords: [38.65, -88.3], minZoom: 4 },
+{ name: "Meridian", coords: [37, -82.05], minZoom: 5 },
+{ name: "Madawaska", coords: [34.2, -86.8], minZoom: 5 },
+
+];
+
+var cityMarkers = [];
+
+fictoniaCities.forEach(function(city) {
+
+  var marker = L.marker(city.coords, {
+  icon: L.divIcon({
+    className: 'city-label',
+        html: city.name,
+        iconSize: [100, 20],
+        iconAnchor: [40, 10]
+  })
+});
+
+  citiesLayer.addLayer(marker);
+
+});
+
+map.hasLayer(citiesLayer)
+
+// Show/hide markers on zoom
+map.on("zoomend", function() {
+
+  if (!map.hasLayer(citiesLayer)) return;
+
+  var currentZoom = map.getZoom();
+
+  citiesLayer.eachLayer(function(layer) {
+
+    var city = fictoniaCities.find(c =>
+      c.coords[0] === layer.getLatLng().lat &&
+      c.coords[1] === layer.getLatLng().lng
+    );
+
+    if (currentZoom >= city.minZoom) {
+      layer.getElement().style.display = "block";
+    } else {
+      layer.getElement().style.display = "none";
+    }
+
+  });
+
+});
+</script>
+
+
+<script>
+var nwsWarningsLayer = L.layerGroup();
+
+function loadNWSWarnings() {
+
+  fetch("https://api.weather.gov/alerts/active")
+    .then(response => response.json())
+    .then(data => {
+
+      nwsWarningsLayer.clearLayers();
+
+      L.geoJSON(data, {
+
+style: function(feature) {
+        let event = feature.properties.event;
+
+        if (event.includes("Tornado")) {
+          return { color: "#ff0000", weight: 2, fillOpacity: 0.3 };
+        }
+        if (event.includes("Severe Thunderstorm")) {
+          return { color: "#ffff00", weight: 2, fillOpacity: 0.3 };
+        }
+        if (event.includes("Flood")) {
+          return { color: "#00ff00", weight: 2, fillOpacity: 0.3 };
+        }
+
+        return { color: "#00ffff", weight: 2, fillOpacity: 0.2 };
+      },
+
+        onEachFeature: function(feature, layer) {
+        layer.bindPopup(
+          "<b>National Weather Service IRL</b><br>" +
+          feature.properties.event + "<br>" +
+          feature.properties.areaDesc
+        );
+      }
+
+      }).addTo(nwsWarningsLayer);
+
+    });
+
+}
+
+loadNWSWarnings();
+</script>
+
+<script>
+var cwaLayer = L.imageOverlay('https://fictonia.net/website/counties-blank-backgroundCWA3.png',  // path to your image
+    [[27.7, -99.942], [43.3, -73]], // southwest and northeast bounds of the overlay
+    { opacity: 1 }
+);
+</script>
+
+<script>
+var overlays = {
+  "Cities": citiesLayer,
+  "NWS Warnings": nwsWarningsLayer,
+  "CWAs": cwaLayer
+  
+};
+
+L.control.layers(null, overlays, {
+  collapsed: true
+}).addTo(map);
+</script>
+
+<script>
+var fictoniaOverlay = L.imageOverlay(
+    'https://fictonia.net/website/fictoniaradarmap.png',  // path to your image
+    [[27.7, -99.942], [43.3, -73]], // southwest and northeast bounds of the overlay
+    { opacity: 1 }
+).addTo(map);
+
+
+</script>
+
+<script>
+setInterval(loadNWSWarnings, 15000);
+</script>
+
+
+</body>
+</html>
