@@ -1,0 +1,513 @@
+/* ========================================
+   GENERAL PAGE SETTINGS
+======================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: #cce8f5;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    color: #222;
+}
+
+.page-container {
+    width: 100%;
+    max-width: 925px;
+    min-height: 100vh;
+    margin: 0 auto;
+    background-color: white;
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
+}
+
+
+/* ========================================
+   HEADER
+======================================== */
+
+.header {
+    height: 58px;
+    padding: 5px 15px;
+    background-color: white;
+    border-bottom: 3px solid #168fc5;
+}
+
+.branding {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-placeholder {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: #176b9e;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.brand-text h1 {
+    margin: 0;
+    font-size: 25px;
+    font-weight: normal;
+    color: #111;
+}
+
+.brand-text p {
+    margin: 0;
+    font-size: 8px;
+    letter-spacing: 3px;
+    color: #777;
+}
+
+
+/* ========================================
+   MAIN NAVIGATION
+======================================== */
+
+.navigation {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    min-height: 38px;
+    border-bottom: 1px solid #b8cbd7;
+    background-color: #f9fcfd;
+}
+
+    .navigation a {
+        padding: 10px 8px;
+        color: #164d75;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+        .navigation a:hover {
+            background-color: #e1edf4;
+            text-decoration: underline;
+        }
+
+
+/* ========================================
+   MAIN CONTENT
+======================================== */
+
+main {
+    padding: 0 15px;
+}
+
+
+/* ========================================
+   ANNOUNCEMENT
+======================================== */
+
+.announcement {
+    padding: 12px 0;
+    border-bottom: 1px solid #b8cbd7;
+}
+
+    .announcement h3 {
+        margin: 0 0 5px;
+        color: #155b8b;
+        font-size: 15px;
+    }
+
+    .announcement p {
+        margin: 0 0 4px;
+        line-height: 1.4;
+    }
+
+    .announcement a {
+        color: #176394;
+    }
+
+
+/* ========================================
+   OFFICE HEADING
+======================================== */
+
+.office-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0 20px;
+}
+
+    .office-heading h2 {
+        margin: 0;
+        color: #175b8c;
+        font-size: 15px;
+    }
+
+    .office-heading h1 {
+        margin: 2px 0;
+        color: #175b8c;
+        font-size: 25px;
+    }
+
+.breadcrumb {
+    margin: 3px 0;
+    font-size: 11px;
+    color: #555;
+}
+
+.office-location {
+    text-align: right;
+}
+
+    .office-location h3 {
+        margin: 0;
+        font-size: 15px;
+    }
+
+    .office-location p {
+        margin: 3px 0;
+        font-size: 11px;
+    }
+
+
+/* ========================================
+   OFFICE NAVIGATION
+======================================== */
+
+.office-navigation {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: 10px 0;
+    border-bottom: 1px solid #b8cbd7;
+}
+
+    .office-navigation a {
+        color: #176394;
+        font-weight: bold;
+        text-decoration: none;
+    }
+
+        .office-navigation a:hover {
+            text-decoration: underline;
+        }
+
+
+/* ========================================
+   FORECAST CONTENT LAYOUT
+======================================== */
+
+.content-layout {
+    display: grid;
+    grid-template-columns: 135px minmax(0, 1fr);
+    gap: 20px;
+    padding-top: 12px;
+}
+
+
+/* ========================================
+   LEFT SIDEBAR
+======================================== */
+
+.sidebar h3 {
+    margin: 0;
+    color: #175b8c;
+    font-size: 13px;
+}
+
+.sidebar p {
+    margin: 4px 0;
+}
+
+.weather-image {
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 5px;
+    background-color: #aebcc8;
+    color: #333;
+}
+
+.temperature {
+    margin: 10px 0 0;
+    font-size: 36px;
+    color: #444;
+}
+
+.sidebar hr {
+    margin: 12px 0;
+    border: 0;
+    border-top: 1px solid #b8cbd7;
+}
+
+.sidebar h4 {
+    margin: 5px 0;
+}
+
+.small-weather-image {
+    height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #c5dce9;
+    color: #333;
+}
+
+.high-temp {
+    color: #d43b2f;
+    font-weight: bold;
+}
+
+.low-temp {
+    color: #287ca9;
+    font-weight: bold;
+}
+
+
+/* ========================================
+   MAIN FORECAST AREA
+======================================== */
+
+.main-content {
+    min-width: 0;
+}
+
+.map-title {
+    margin: 0 0 5px;
+    text-align: center;
+    font-size: 13px;
+}
+
+.forecast-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 180px;
+    gap: 5px;
+    align-items: start;
+}
+
+
+/* ========================================
+   FORECAST MAP
+======================================== */
+
+.forecast-map {
+    min-width: 0;
+}
+
+.map-placeholder {
+    height: 255px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #777;
+    background-color: #f7f7f7;
+    color: #555;
+}
+
+    .map-placeholder p {
+        font-weight: bold;
+    }
+
+.map-update {
+    margin: 5px 0;
+    text-align: center;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+
+/* ========================================
+   WARNINGS PANEL
+======================================== */
+
+.warnings-panel {
+    border: 1px solid #555;
+}
+
+.warnings-header {
+    padding: 8px;
+    background-color: #f1f5f7;
+    border-bottom: 1px solid #555;
+    color: #175b8c;
+    font-weight: bold;
+}
+
+.warnings-content {
+    padding: 10px;
+    min-height: 85px;
+    line-height: 1.4;
+}
+
+
+/* ========================================
+   WEATHER PRODUCTS
+======================================== */
+
+.products {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 35px;
+    padding-top: 10px;
+    border-top: 1px solid #b8cbd7;
+}
+
+.product {
+    min-width: 0;
+    text-align: center;
+}
+
+.product-image {
+    height: 125px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #d8e5ec;
+    color: #444;
+}
+
+.product a {
+    display: block;
+    margin-top: 5px;
+    color: #176394;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+
+/* ========================================
+   ADDITIONAL INFORMATION
+======================================== */
+
+.additional-info {
+    margin-top: 25px;
+    padding: 12px 0;
+    border-top: 1px solid #b8cbd7;
+}
+
+    .additional-info h3 {
+        color: #175b8c;
+    }
+
+.info-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+    .info-links a {
+        color: #176394;
+    }
+
+
+/* ========================================
+   FOOTER
+======================================== */
+
+.footer {
+    margin-top: 30px;
+    padding: 15px;
+    background-color: #eaf3f8;
+    border-top: 1px solid #b8cbd7;
+    text-align: center;
+    font-size: 11px;
+    color: #555;
+}
+
+
+/* ========================================
+   MOBILE RESPONSIVENESS
+======================================== */
+
+@media (max-width: 650px) {
+
+    .brand-text h1 {
+        font-size: 18px;
+    }
+
+    .brand-text p {
+        font-size: 7px;
+        letter-spacing: 1px;
+    }
+
+    .navigation {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .office-heading {
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+        .office-heading h1 {
+            font-size: 20px;
+        }
+
+    .office-location {
+        display: none;
+    }
+
+    .content-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        display: none;
+    }
+
+    .forecast-row {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .products {
+        gap: 5px;
+    }
+
+    .product-image {
+        height: 90px;
+        font-size: 11px;
+    }
+
+
+    /* ========================================
+   INTERACTIVE FORECAST MAP
+======================================== */
+
+    #forecast-map {
+        width: 100%;
+        height: 255px;
+        background-color: #ffffff;
+        border: 1px solid #777;
+    }
+
+    /* Remove default Leaflet background appearance */
+
+    .leaflet-container {
+        background: #ffffff;
+        font-family: Arial, Helvetica, sans-serif;
+    }
+
+    /* County selection information */
+
+    .selected-county {
+        padding: 5px;
+        text-align: center;
+        font-size: 11px;
+        color: #555;
+        border-bottom: 1px solid #ddd;
+    }
+
+    /* County hover and selection */
+
+    .leaflet-interactive {
+        cursor: pointer;
+    }
+}
