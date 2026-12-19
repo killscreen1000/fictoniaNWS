@@ -133,7 +133,7 @@ function onEachCounty(feature, layer) {
 
 // Load county GeoJSON
 
-fetch("https://fictonia.net/nws/shared/county-boundaries.geojson")
+fetch("https://fictonia.net/nws/shared/counties.geojson")
 
     .then(response => {
 
