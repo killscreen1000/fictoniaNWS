@@ -15,6 +15,10 @@ const map = L.map("forecast-map", {
     maxZoom: 12
 });
 
+setTimeout(function () {
+    map.invalidateSize();
+}, 200);
+
 
 // Default map position
 // We'll automatically adjust this when GeoJSON loads.
