@@ -321,6 +321,13 @@ main {
     font-size: 12px;
 }
 
+#forecast-map {
+        width: 100%;
+        height: 255px;
+        background-color: #ffffff;
+        border: 1px solid #777;
+    }
+
 
 /* ========================================
    WARNINGS PANEL
