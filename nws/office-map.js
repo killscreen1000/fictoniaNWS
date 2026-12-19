@@ -133,7 +133,7 @@ function onEachCounty(feature, layer) {
 
 // Load county GeoJSON
 
-fetch("../maps/county-boundaries.geojson")
+fetch("../maps/counties.geojson")
 
     .then(response => {
 
