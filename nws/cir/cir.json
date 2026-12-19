@@ -1,0 +1,14 @@
+{
+  "name": "Circus City",
+  "state": "CI",
+  "officeCode": "CIR",
+  
+  "temperature": 39,
+  "conditions": "Partly cloudy",
+  "high": 47,
+  "low": 29,
+  "announcement": {
+    "title": "Significant Weather Update",
+    "description": "An impactful system will move through next week. Monitor forecasts for additional information."
+  }
+}
