@@ -274,7 +274,7 @@ main {
 ======================================== */
 
 .main-content {
-    min-width: 0;
+    min-width: 0px;
 }
 
 .map-title {
@@ -295,8 +295,15 @@ main {
    FORECAST MAP
 ======================================== */
 
-.forecast-map {
-    min-width: 0;
+#forecast-map {
+    display: block;
+    width: 100%;
+    height: 255px;
+    min-height: 255px;
+    position: relative;
+    overflow: hidden;
+    background-color: white;
+    border: 1px solid #777;
 }
 
 .map-placeholder {
@@ -320,6 +327,7 @@ main {
     font-weight: bold;
     font-size: 12px;
 }
+
 
 
 /* ========================================
